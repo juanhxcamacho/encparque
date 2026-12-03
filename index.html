@@ -117,6 +117,7 @@
   details { text-align: left; margin-top: 8px; }
   summary { cursor: pointer; color: #9dbccb; font-weight: 700; }
   .leaflet-container { font-family: inherit; }
+  .ideca-blanco { filter: grayscale(1) brightness(1.12) contrast(.92); }   /* IDECA en blanco: los parques no se delatan en verde */
   .etq-loc { background: transparent; border: 0; box-shadow: none; color: #003a5b; font-weight: 700; font-size: 11px; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
   @media (max-width: 800px) {
     main { grid-template-columns: minmax(0, 1fr); grid-template-rows: 34dvh minmax(0, 1fr); }
@@ -275,12 +276,21 @@ const conNombres = L.tileLayer(ESRI + "World_Street_Map/MapServer/tile/{z}/{y}/{
   { maxZoom: 19, attribution: "Mapa base &copy; Esri, HERE, Garmin, OpenStreetMap" });
 const sinNombres = L.tileLayer(ESRI + "Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
   { maxZoom: 16, attribution: "Mapa base &copy; Esri, HERE, Garmin, OpenStreetMap" });
-conNombres.addTo(mapa);
+// mapas base de IDECA (Mapa de Referencia de Bogota, teselas cacheadas en Web Mercator)
+const IDECA = "https://serviciosgis.catastrobogota.gov.co/arcgis/rest/services/Mapa_Referencia/";
+const crIDECA = "Mapa base &copy; IDECA &ndash; UAECD";
+const idecaBlanco = L.tileLayer(IDECA + "mapa_base_3857/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, className: "ideca-blanco", attribution: crIDECA });
+const idecaColor = L.tileLayer(IDECA + "mapa_base_3857/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: crIDECA });
+const idecaSat = L.tileLayer(IDECA + "mapa_hibrido/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: crIDECA });
+idecaBlanco.addTo(mapa);
 const capaLoc = L.geoJSON(LOC, {
   style: { color: "#003a5b", weight: 1.5, fill: true, fillOpacity: 0.03, interactive: false },
   onEachFeature: (f, l) => { if (f.properties.nombre !== "SUMAPAZ") l.bindTooltip(titulo(f.properties.nombre), { permanent: true, direction: "center", className: "etq-loc" }); }
 }).addTo(mapa);
-L.control.layers({ "Con nombres de calles": conNombres, "Sin nombres (difícil)": sinNombres }, { "Localidades": capaLoc }).addTo(mapa);
+L.control.layers({
+  "Mapa IDECA (blanco)": idecaBlanco, "Mapa IDECA (color)": idecaColor, "Satélite IDECA": idecaSat,
+  "Calles Esri": conNombres, "Sin nombres (difícil)": sinNombres
+}, { "Localidades": capaLoc }).addTo(mapa);
 const urbano = L.geoJSON({ type: "FeatureCollection", features: LOC.features.filter(f => f.properties.nombre !== "SUMAPAZ") }).getBounds();
 const inicio = P.length ? L.latLngBounds(P.map(p => [p.lat, p.lon])).pad(0.08) : urbano;
 mapa.fitBounds(inicio);
