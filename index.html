@@ -282,13 +282,13 @@ const crIDECA = "Mapa base &copy; IDECA &ndash; UAECD";
 const idecaBlanco = L.tileLayer(IDECA + "mapa_base_3857/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, className: "ideca-blanco", attribution: crIDECA });
 const idecaColor = L.tileLayer(IDECA + "mapa_base_3857/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: crIDECA });
 const idecaSat = L.tileLayer(IDECA + "mapa_hibrido/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: crIDECA });
-idecaBlanco.addTo(mapa);
+idecaColor.addTo(mapa);
 const capaLoc = L.geoJSON(LOC, {
   style: { color: "#003a5b", weight: 1.5, fill: true, fillOpacity: 0.03, interactive: false },
   onEachFeature: (f, l) => { if (f.properties.nombre !== "SUMAPAZ") l.bindTooltip(titulo(f.properties.nombre), { permanent: true, direction: "center", className: "etq-loc" }); }
 }).addTo(mapa);
 L.control.layers({
-  "Mapa IDECA (blanco)": idecaBlanco, "Mapa IDECA (color)": idecaColor, "Satélite IDECA": idecaSat,
+  "Mapa IDECA": idecaColor, "Mapa IDECA (blanco)": idecaBlanco, "Satélite IDECA": idecaSat,
   "Calles Esri": conNombres, "Sin nombres (difícil)": sinNombres
 }, { "Localidades": capaLoc }).addTo(mapa);
 const urbano = L.geoJSON({ type: "FeatureCollection", features: LOC.features.filter(f => f.properties.nombre !== "SUMAPAZ") }).getBounds();
