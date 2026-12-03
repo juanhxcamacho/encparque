@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¡Encuéntrame! · Parques de Bogotá</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="parques.js"></script>
+<script src="localidades.js"></script>
+<style>
+  :root {
+    --tinta: #1f2a30; --azul: #003a5b; --azul-2: #4f84a6; --ambar: #feb400; --verde: #3f832f;
+    --gris: #f1f3f4; --linea: #d5dce0; --suave: #5e6b72; --rojo: #c0392b;
+    --divertida: "Luckiest Guy", "Arial Black", Impact, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font-family: Nunito, Calibri, "Segoe UI", system-ui, sans-serif; color: var(--tinta); background: #fff; }
+  body { display: flex; flex-direction: column; }
+
+  /* ---------- pantalla de inicio */
+  #inicio { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center; overflow: auto;
+    background: radial-gradient(circle at 30% 20%, #0b5c8a 0%, #003a5b 55%, #002033 100%); color: #fff; padding: 24px; }
+  #inicio .pines { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  #inicio .pin { position: absolute; font-size: 30px; opacity: .22; animation: flotar linear infinite; }
+  @keyframes flotar { from { transform: translateY(110vh) rotate(0); } to { transform: translateY(-15vh) rotate(360deg); } }
+  #inicio .caja { position: relative; width: min(560px, 100%); text-align: center; }
+  .logo { font-family: var(--divertida); font-size: clamp(54px, 12vw, 104px); line-height: 1; margin: 0 0 6px; letter-spacing: .02em; white-space: nowrap; }
+  .logo span { display: inline-block; color: var(--ambar); text-shadow: 0 5px 0 #b37e00, 0 10px 18px rgba(0,0,0,.45);
+    animation: saltar 1.6s ease-in-out infinite, entrar .6s cubic-bezier(.34,1.56,.64,1) both; }
+  .logo span:nth-child(even) { color: #fff; text-shadow: 0 5px 0 #4f84a6, 0 10px 18px rgba(0,0,0,.45); }
+  @keyframes saltar { 0%, 60%, 100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-16px) rotate(-4deg); } }
+  @keyframes entrar { from { opacity: 0; transform: scale(.2) translateY(-60px); } to { opacity: 1; transform: none; } }
+  .lema { font-size: 18px; color: #bcd6e4; margin: 0 0 26px; }
+  .panel { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); border-radius: 18px; padding: 20px 22px; text-align: left; backdrop-filter: blur(4px); }
+  .fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .fila label { font-weight: 900; font-size: 17px; }
+  .contador { display: flex; align-items: center; gap: 10px; }
+  .contador b { font-family: var(--divertida); font-size: 30px; min-width: 34px; text-align: center; color: var(--ambar); }
+  .contador button { width: 40px; height: 40px; padding: 0; border-radius: 50%; font-size: 22px; line-height: 1; }
+  .opciones { display: flex; gap: 6px; flex-wrap: wrap; }
+  .opciones button { padding: 8px 14px; background: rgba(255,255,255,.12); color: #fff; }
+  .opciones button.activo { background: var(--ambar); color: var(--azul); }
+  #nombres { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+  #nombres .jug { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.1); border-radius: 10px; padding: 6px 10px; }
+  #nombres .jug i { width: 16px; height: 16px; border-radius: 50%; flex: none; border: 2px solid #fff; }
+  #nombres input { font: inherit; font-weight: 700; width: 100%; border: 0; background: transparent; color: #fff; outline: none; }
+  #nombres input::placeholder { color: #9dbccb; }
+  #jugar { width: 100%; font-family: var(--divertida); font-size: 28px; letter-spacing: .04em; padding: 14px; border-radius: 14px; box-shadow: 0 6px 0 #b37e00; transition: transform .1s; animation: latir 1.8s ease-in-out infinite; }
+  #jugar:active { transform: translateY(4px); box-shadow: 0 2px 0 #b37e00; }
+  @keyframes latir { 50% { transform: scale(1.03); } }
+  .reglas { font-size: 13px; color: #9dbccb; margin-top: 14px; text-align: center; }
+
+  /* ---------- juego */
+  header { display: flex; align-items: center; gap: 18px; padding: 8px 18px; background: var(--azul); color: #fff; flex-wrap: wrap; }
+  header h1 { font-family: var(--divertida); font-weight: 400; font-size: 26px; margin: 0; color: var(--ambar); letter-spacing: .03em; cursor: pointer; }
+  .ronda { background: rgba(255,255,255,.12); border-radius: 10px; padding: 4px 14px; text-align: center; line-height: 1.05; }
+  .ronda small { display: block; font-size: 11px; color: #9dbccb; text-transform: uppercase; letter-spacing: .06em; }
+  .ronda b { font-family: var(--divertida); font-weight: 400; font-size: 24px; }
+  .ronda .puntos-ronda { display: flex; gap: 3px; justify-content: center; margin-top: 3px; }
+  .ronda .puntos-ronda i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.25); }
+  .ronda .puntos-ronda i.hecha { background: var(--ambar); }
+  #marcador { flex: 1; display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+  .chip { display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 6px; border-radius: 999px; background: rgba(255,255,255,.1); border: 2px solid transparent; transition: all .2s; }
+  .chip.turno { border-color: var(--ambar); background: rgba(254,180,0,.18); transform: scale(1.06); }
+  .chip i { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 900; font-size: 13px; color: #fff; border: 2px solid #fff; }
+  .chip span { font-size: 13px; font-weight: 700; }
+  .chip b { font-variant-numeric: tabular-nums; font-size: 17px; }
+  main { flex: 1; display: grid; grid-template-columns: 1fr 1fr; min-height: 0; }
+  #foto-wrap { position: relative; background: #111; display: flex; align-items: center; justify-content: center; min-height: 0; overflow: hidden; cursor: zoom-in; }
+  #foto { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+  #foto-wrap .pista { position: absolute; left: 12px; bottom: 12px; background: rgba(0,0,0,.6); color: #fff; font-size: 13px; padding: 4px 10px; border-radius: 4px; }
+  #lado-mapa { position: relative; display: flex; flex-direction: column; min-height: 0; }
+  #mapa { flex: 1; min-height: 300px; }
+  #aviso-turno { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 900; background: #fff; border-radius: 999px; padding: 8px 18px; font-weight: 900; box-shadow: 0 3px 12px rgba(0,0,0,.25); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  #aviso-turno i { width: 14px; height: 14px; border-radius: 50%; }
+  .barra { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--linea); background: #fff; min-height: 66px; }
+  .barra .msg { flex: 1; font-size: 15px; }
+  .barra .msg b { color: var(--azul); }
+  .barra table { border-collapse: collapse; font-size: 14px; margin-top: 4px; }
+  .barra td { padding: 1px 10px 1px 0; }
+  button { font: inherit; font-weight: 900; font-size: 16px; border: 0; border-radius: 8px; padding: 10px 22px; cursor: pointer; background: var(--ambar); color: var(--azul); }
+  button:disabled { background: var(--gris); color: #9aa5ab; cursor: not-allowed; }
+  button.sec { background: rgba(255,255,255,.15); color: #fff; }
+  .ok { color: var(--verde); font-weight: 700; }
+  .no { color: var(--rojo); font-weight: 700; }
+  .punto { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+  #lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.92); display: none; align-items: center; justify-content: center; z-index: 2000; cursor: zoom-out; }
+  #lightbox img { max-width: 96vw; max-height: 96vh; }
+
+  /* ---------- pantalla final */
+  #final { position: fixed; inset: 0; background: radial-gradient(circle at 50% 10%, #0b5c8a, #002033); display: none; align-items: flex-start; justify-content: center; z-index: 1500; color: #fff; overflow: auto; padding: 30px 16px; }
+  #confeti { position: fixed; inset: 0; pointer-events: none; z-index: 1600; }
+  #final .caja { width: min(720px, 100%); text-align: center; position: relative; z-index: 1700; }
+  #final .trofeo { font-size: 72px; animation: saltar 1.4s ease-in-out infinite; display: inline-block; }
+  #final h2 { font-family: var(--divertida); font-weight: 400; font-size: clamp(40px, 8vw, 70px); margin: 0; color: var(--ambar); text-shadow: 0 5px 0 #b37e00, 0 10px 20px rgba(0,0,0,.4); animation: entrar .7s cubic-bezier(.34,1.56,.64,1) both; }
+  #final .ganador { font-family: var(--divertida); font-size: clamp(26px, 5vw, 40px); margin: 6px 0 4px; letter-spacing: .02em; }
+  #final .suave { color: #9dbccb; }
+  #final table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 15px; text-align: left; background: rgba(255,255,255,.05); border-radius: 12px; overflow: hidden; }
+  #final th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #9dbccb; padding: 8px 8px; font-weight: 700; }
+  #final td { padding: 8px 8px; border-top: 1px solid rgba(255,255,255,.12); }
+  #final td.n, #final th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  #final tr.primero td { background: rgba(254,180,0,.15); }
+  #final .medalla { font-size: 22px; }
+  #final .botones { display: flex; gap: 10px; justify-content: center; margin-top: 8px; }
+  details { text-align: left; margin-top: 8px; }
+  summary { cursor: pointer; color: #9dbccb; font-weight: 700; }
+  .leaflet-container { font-family: inherit; }
+  .etq-loc { background: transparent; border: 0; box-shadow: none; color: #003a5b; font-weight: 700; font-size: 11px; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+  @media (max-width: 800px) {
+    main { grid-template-columns: 1fr; grid-template-rows: 38vh 1fr; }
+    header { gap: 10px; } header h1 { font-size: 20px; }
+    #nombres { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== Pantalla de inicio ===== -->
+<div id="inicio">
+  <div class="pines" id="pines"></div>
+  <div class="caja">
+    <h1 class="logo" id="logo" aria-label="¡Encuéntrame!"></h1>
+    <p class="lema">Mira la foto del parque y encuéntralo en el mapa de Bogotá</p>
+    <div class="panel">
+      <div class="fila">
+        <label>Jugadores</label>
+        <div class="contador">
+          <button id="menos" aria-label="Menos jugadores">−</button>
+          <b id="numJug">1</b>
+          <button id="mas" aria-label="Más jugadores">+</button>
+        </div>
+      </div>
+      <div id="nombres"></div>
+      <div class="fila">
+        <label>Rondas</label>
+        <div class="opciones" id="opRondas"></div>
+      </div>
+      <button id="jugar">¡A jugar!</button>
+      <div class="reglas">Cada ronda vale hasta 100 puntos según qué tan cerca marques: a menos de 150 m ganas 100, a 1,5 km 65, a 4 km 35, y más allá de 12 km ya no suma.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Juego ===== -->
+<header>
+  <h1 id="titulo-juego" title="Volver al inicio">¡Encuéntrame!</h1>
+  <div class="ronda"><small>Ronda</small><b id="ronda">1 / 5</b><div class="puntos-ronda" id="bolitas"></div></div>
+  <div id="marcador"></div>
+</header>
+<main>
+  <div id="foto-wrap" title="Clic para ampliar">
+    <img id="foto" alt="Foto del parque a adivinar">
+    <span class="pista">Clic en la foto para ampliarla</span>
+  </div>
+  <div id="lado-mapa">
+    <div id="aviso-turno"><i></i><span></span></div>
+    <div id="mapa"></div>
+    <div class="barra">
+      <div class="msg" id="msg"></div>
+      <button id="btn" disabled>Adivinar</button>
+    </div>
+  </div>
+</main>
+<div id="lightbox"><img id="foto-grande" alt=""></div>
+
+<!-- ===== Final ===== -->
+<canvas id="confeti"></canvas>
+<div id="final"><div class="caja">
+  <div class="trofeo">🏆</div>
+  <h2>¡Felicitaciones!</h2>
+  <div class="ganador" id="ganador"></div>
+  <div class="suave" id="subtitulo"></div>
+  <table id="ranking"></table>
+  <details><summary>Ver detalle por ronda</summary><table id="detalle"></table></details>
+  <div class="botones">
+    <button id="otra">Jugar otra vez</button>
+    <button id="menu" class="sec">Menú de inicio</button>
+  </div>
+</div></div>
+
+<script>
+// Puntos por cercanía (máximo 100 por ronda). Cada fila: [hasta estos metros, puntos, mensaje].
+// Entre una fila y la siguiente los puntos bajan de a poco (no hay saltos). Cambia los números a tu gusto.
+const TABLA_PTS = [
+  [150,   100, "¡En el punto!"],
+  [400,    90, "¡Muy cerca!"],
+  [800,    80, "¡Muy cerca!"],
+  [1500,   65, "Cerca"],
+  [2500,   50, "Cerca"],
+  [4000,   35, "Más o menos"],
+  [6000,   20, "Lejos"],
+  [9000,   10, "Lejos"],
+  [12000,   0, "Muy lejos"],
+];
+const MAX_PTS = TABLA_PTS[0][1];
+const COLORES = ["#feb400", "#e74c3c", "#8e44ad", "#16a085", "#e67e22", "#2980b9"];
+const MAX_JUG = COLORES.length;
+
+const P = window.PARQUES || [];
+const LOC = window.LOCALIDADES;
+const $ = id => document.getElementById(id);
+
+// ---------- pantalla de inicio
+"¡Encuéntrame!".split("").forEach((c, i) => {
+  const s = document.createElement("span");
+  s.textContent = c;
+  s.style.animationDelay = (i * 0.09) + "s, " + (i * 0.05) + "s";
+  $("logo").appendChild(s);
+});
+for (let i = 0; i < 16; i++) {
+  const p = document.createElement("div");
+  p.className = "pin"; p.textContent = i % 3 ? "📍" : "🌳";
+  p.style.left = (Math.random() * 100) + "%";
+  p.style.animationDuration = (12 + Math.random() * 14) + "s";
+  p.style.animationDelay = (-Math.random() * 20) + "s";
+  $("pines").appendChild(p);
+}
+const config = { jugadores: 1, rondas: 5, nombres: [] };
+const OPC_RONDAS = [3, 5, 10, 15].filter(n => n <= P.length);
+$("opRondas").innerHTML = OPC_RONDAS.map(n => `<button data-n="${n}">${n}</button>`).join("");
+$("opRondas").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  config.rondas = +b.dataset.n; pintarRondas();
+});
+function pintarRondas() { [...$("opRondas").children].forEach(b => b.classList.toggle("activo", +b.dataset.n === config.rondas)); }
+function guardarNombres() { [...$("nombres").querySelectorAll("input")].forEach((inp, i) => config.nombres[i] = inp.value.trim()); }
+function pintarJugadores() {
+  $("numJug").textContent = config.jugadores;
+  $("menos").disabled = config.jugadores <= 1;
+  $("mas").disabled = config.jugadores >= MAX_JUG;
+  $("nombres").innerHTML = Array.from({ length: config.jugadores }, (_, i) =>
+    `<div class="jug"><i style="background:${COLORES[i]}"></i><input maxlength="14" placeholder="Jugador ${i + 1}" value="${(config.nombres[i] || "").replace(/"/g, "&quot;")}"></div>`).join("");
+}
+$("menos").addEventListener("click", () => { guardarNombres(); config.jugadores--; pintarJugadores(); });
+$("mas").addEventListener("click", () => { guardarNombres(); config.jugadores++; pintarJugadores(); });
+$("jugar").addEventListener("click", () => {
+  guardarNombres();
+  $("inicio").style.display = "none";
+  nuevaPartida();
+});
+function irAlInicio() {
+  pararConfeti();
+  $("final").style.display = "none";
+  $("inicio").style.display = "flex";
+}
+$("titulo-juego").addEventListener("click", () => { if (confirm("¿Salir de la partida y volver al inicio?")) irAlInicio(); });
+$("menu").addEventListener("click", irAlInicio);
+pintarJugadores(); pintarRondas();
+
+// ---------- mapa
+const mapa = L.map("mapa", { zoomControl: true, minZoom: 10 });
+const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/";
+const conNombres = L.tileLayer(ESRI + "World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+  { maxZoom: 19, attribution: "Mapa base &copy; Esri, HERE, Garmin, OpenStreetMap" });
+const sinNombres = L.tileLayer(ESRI + "Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+  { maxZoom: 16, attribution: "Mapa base &copy; Esri, HERE, Garmin, OpenStreetMap" });
+conNombres.addTo(mapa);
+const capaLoc = L.geoJSON(LOC, {
+  style: { color: "#003a5b", weight: 1.5, fill: true, fillOpacity: 0.03, interactive: false },
+  onEachFeature: (f, l) => { if (f.properties.nombre !== "SUMAPAZ") l.bindTooltip(titulo(f.properties.nombre), { permanent: true, direction: "center", className: "etq-loc" }); }
+}).addTo(mapa);
+L.control.layers({ "Con nombres de calles": conNombres, "Sin nombres (difícil)": sinNombres }, { "Localidades": capaLoc }).addTo(mapa);
+const urbano = L.geoJSON({ type: "FeatureCollection", features: LOC.features.filter(f => f.properties.nombre !== "SUMAPAZ") }).getBounds();
+const inicio = P.length ? L.latLngBounds(P.map(p => [p.lat, p.lon])).pad(0.08) : urbano;
+mapa.fitBounds(inicio);
+mapa.setMaxBounds(urbano.pad(0.6));
+
+// ---------- utilidades
+function titulo(s) { return s.toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase()); }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+function distancia(a, b) {     // metros (haversine)
+  const R = 6371000, r = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * r, dLon = (b.lng - a.lng) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function fmtDist(m) { return m < 1000 ? Math.round(m) + " m" : (m / 1000).toFixed(m < 10000 ? 2 : 1).replace(".", ",") + " km"; }
+function fmtNum(n) { return n.toLocaleString("es-CO"); }
+function dentro(pt, anillo) {
+  let c = false;
+  for (let i = 0, j = anillo.length - 1; i < anillo.length; j = i++) {
+    const [xi, yi] = anillo[i], [xj, yj] = anillo[j];
+    if ((yi > pt.lat) !== (yj > pt.lat) && pt.lng < (xj - xi) * (pt.lat - yi) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+function localidadDe(pt) {
+  for (const f of LOC.features) {
+    const g = f.geometry, polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
+    for (const poly of polys) {
+      if (dentro(pt, poly[0]) && !poly.slice(1).some(h => dentro(pt, h))) return f.properties.nombre;
+    }
+  }
+  return null;
+}
+// compara nombres de localidad sin importar tildes ni mayúsculas
+function normal(s) { return (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().trim(); }
+function puntaje(d) {
+  const T = TABLA_PTS;
+  if (d <= T[0][0]) return { pts: T[0][1], etiqueta: T[0][2] };
+  for (let i = 1; i < T.length; i++) {
+    const [d0, p0] = T[i - 1], [d1, p1, et] = T[i];
+    if (d <= d1) return { pts: Math.round(p0 + (p1 - p0) * (d - d0) / (d1 - d0)), etiqueta: et };
+  }
+  return { pts: 0, etiqueta: T[T.length - 1][2] };
+}
+function barajar(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const iconoReal = L.divIcon({ className: "", html: '<div style="width:22px;height:22px;border-radius:50%;background:#3f832f;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);display:grid;place-items:center;font-size:11px">🌳</div>', iconSize: [22, 22], iconAnchor: [11, 11] });
+function iconoJugador(j) {
+  return L.divIcon({ className: "", iconSize: [24, 24], iconAnchor: [12, 12],
+    html: `<div style="width:24px;height:24px;border-radius:50%;background:${j.color};border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.6);color:#fff;font:900 11px Nunito,sans-serif;display:grid;place-items:center">${esc(j.nombre[0].toUpperCase())}</div>` });
+}
+
+// ---------- juego
+let jugadores, partida, ronda, turno, intento, marcaTurno, marcas = [], respondido, intentosRonda;
+
+function nuevaPartida() {
+  pararConfeti();
+  jugadores = Array.from({ length: config.jugadores }, (_, i) => ({
+    nombre: config.nombres[i] || "Jugador " + (i + 1), color: COLORES[i], total: 0, resultados: []
+  }));
+  partida = barajar(P).slice(0, Math.min(config.rondas, P.length));
+  ronda = 0;
+  $("final").style.display = "none";
+  $("bolitas").innerHTML = partida.map(() => "<i></i>").join("");
+  cargarRonda();
+}
+function limpiarMapa() {
+  marcas.forEach(m => mapa.removeLayer(m)); marcas = [];
+  if (marcaTurno) { mapa.removeLayer(marcaTurno); marcaTurno = null; }
+}
+function cargarRonda() {
+  const p = partida[ronda];
+  limpiarMapa();
+  intentosRonda = []; respondido = false; turno = 0;
+  $("foto").src = p.foto; $("foto-grande").src = p.foto;
+  $("ronda").textContent = (ronda + 1) + " / " + partida.length;
+  [...$("bolitas").children].forEach((b, i) => b.classList.toggle("hecha", i < ronda));
+  empezarTurno();
+}
+function empezarTurno() {
+  intento = null;
+  if (marcaTurno) { mapa.removeLayer(marcaTurno); marcaTurno = null; }
+  const j = jugadores[turno];
+  pintarMarcador();
+  $("aviso-turno").style.display = "flex";
+  $("aviso-turno").querySelector("i").style.background = j.color;
+  $("aviso-turno").querySelector("span").textContent = jugadores.length > 1 ? "Turno de " + j.nombre : "Encuentra el parque";
+  $("msg").innerHTML = jugadores.length > 1
+    ? `<b>${esc(j.nombre)}</b>, haz clic en el mapa donde crees que está el parque.`
+    : "Haz clic en el mapa donde crees que está el parque.";
+  $("btn").textContent = "Adivinar"; $("btn").disabled = true;
+  mapa.fitBounds(inicio);
+}
+function pintarMarcador() {
+  $("marcador").innerHTML = jugadores.map((j, i) =>
+    `<div class="chip${!respondido && i === turno && jugadores.length > 1 ? " turno" : ""}"><i style="background:${j.color}">${esc(j.nombre[0].toUpperCase())}</i>` +
+    `<span>${esc(j.nombre)}</span><b>${fmtNum(j.total)}</b></div>`).join("");
+}
+mapa.on("click", e => {
+  if (respondido || $("inicio").style.display !== "none") return;
+  intento = e.latlng;
+  if (marcaTurno) marcaTurno.setLatLng(intento);
+  else marcaTurno = L.marker(intento, { icon: iconoJugador(jugadores[turno]) }).addTo(mapa);
+  $("btn").disabled = false;
+  $("msg").innerHTML = "¿Ahí? Puedes mover tu marca antes de confirmar.";
+});
+$("btn").addEventListener("click", () => {
+  if (respondido) {
+    ronda++;
+    if (ronda < partida.length) cargarRonda(); else terminar();
+    return;
+  }
+  if (!intento) return;
+  intentosRonda[turno] = intento;
+  turno++;
+  if (turno < jugadores.length) empezarTurno();   // el siguiente no ve la marca del anterior
+  else revelar();
+});
+function revelar() {
+  respondido = true;
+  if (marcaTurno) { mapa.removeLayer(marcaTurno); marcaTurno = null; }
+  $("aviso-turno").style.display = "none";
+  const p = partida[ronda], real = L.latLng(p.lat, p.lon);
+  const locReal = localidadDe(real) || p.localidad;
+  const filas = [];
+  jugadores.forEach((j, i) => {
+    const pt = intentosRonda[i];
+    const d = distancia(pt, real);
+    const s = puntaje(d);
+    j.total += s.pts;
+    j.resultados.push({ d, ...s });
+    marcas.push(L.marker(pt, { icon: iconoJugador(j) }).addTo(mapa));
+    marcas.push(L.polyline([pt, real], { color: j.color, weight: 3, dashArray: "6 6" }).addTo(mapa));
+    filas.push(`<tr><td><span class="punto" style="background:${j.color}"></span>${jugadores.length > 1 ? esc(j.nombre) : "Quedaste a"}</td>` +
+      `<td><b>${fmtDist(d)}</b></td><td>+${fmtNum(s.pts)} pts</td><td class="suave">${s.etiqueta}</td></tr>`);
+  });
+  partida[ronda].locReal = locReal;
+  marcas.push(L.marker(real, { icon: iconoReal, zIndexOffset: 1000 }).addTo(mapa)
+    .bindTooltip(p.nombre || "Parque", { permanent: true, direction: "top", offset: [0, -12] }));
+  mapa.fitBounds(L.latLngBounds([...intentosRonda, real]).pad(0.3), { maxZoom: 16 });
+  pintarMarcador();
+  [...$("bolitas").children].forEach((b, i) => b.classList.toggle("hecha", i <= ronda));
+  $("msg").innerHTML = `<b>${esc(p.nombre || "Parque")}</b> · ${titulo(locReal)}<table>${filas.join("")}</table>`;
+  $("btn").textContent = ronda + 1 < partida.length ? "Siguiente ronda" : "Ver resultado";
+  $("btn").disabled = false;
+}
+function terminar() {
+  const orden = jugadores.slice().sort((a, b) => b.total - a.total);
+  const mejor = orden[0].total;
+  const ganadores = orden.filter(j => j.total === mejor);
+  const maximo = MAX_PTS * partida.length;
+  if (jugadores.length === 1) {
+    $("ganador").textContent = fmtNum(mejor) + " puntos";
+    $("subtitulo").textContent = `de ${fmtNum(maximo)} posibles en ${partida.length} rondas`;
+  } else {
+    const nombres = ganadores.map(j => j.nombre);
+    $("ganador").innerHTML = (ganadores.length > 1 ? "Empate: " : "") +
+      nombres.map((n, i) => `<span style="color:${ganadores[i].color}">${esc(n)}</span>`).join(" y ") +
+      (ganadores.length > 1 ? "" : " ganó");
+    $("subtitulo").textContent = `${fmtNum(mejor)} de ${fmtNum(maximo)} puntos posibles · ${partida.length} rondas`;
+  }
+  const medallas = ["🥇", "🥈", "🥉"];
+  let puesto = 0;
+  $("ranking").innerHTML = `<tr><th></th><th>Jugador</th><th class="n">Distancia media</th><th class="n">Puntos</th></tr>` +
+    orden.map((j, i) => {
+      if (i === 0 || j.total !== orden[i - 1].total) puesto = i;
+      return `<tr class="${j.total === mejor ? "primero" : ""}"><td class="medalla">${medallas[puesto] || (puesto + 1)}</td>` +
+        `<td><span class="punto" style="background:${j.color}"></span>${esc(j.nombre)}</td>` +
+        `<td class="n">${fmtDist(j.resultados.reduce((s, r) => s + r.d, 0) / j.resultados.length)}</td>` +
+        `<td class="n"><b>${fmtNum(j.total)}</b></td></tr>`;
+    }).join("");
+  $("detalle").innerHTML = `<tr><th>#</th><th>Parque</th>${jugadores.map(j => `<th class="n"><span class="punto" style="background:${j.color}"></span>${esc(j.nombre)}</th>`).join("")}</tr>` +
+    partida.map((p, r) => `<tr><td class="suave">${r + 1}</td><td>${esc(p.nombre || "Parque")}<br><span class="suave">${titulo(p.locReal || p.localidad)}</span></td>` +
+      jugadores.map(j => { const x = j.resultados[r]; return `<td class="n"><b>${fmtNum(x.pts)}</b><br><span class="suave">${fmtDist(x.d)}</span></td>`; }).join("") + "</tr>").join("");
+  $("final").style.display = "flex";
+  $("final").scrollTop = 0;
+  lanzarConfeti();
+}
+$("otra").addEventListener("click", nuevaPartida);
+$("foto-wrap").addEventListener("click", () => $("lightbox").style.display = "flex");
+$("lightbox").addEventListener("click", () => $("lightbox").style.display = "none");
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") $("lightbox").style.display = "none";
+  // Enter confirma, pero no si el foco ya está en un botón (eso causaba doble clic y saltaba rondas)
+  if (e.key === "Enter" && !["BUTTON", "INPUT"].includes(document.activeElement.tagName)
+      && !$("btn").disabled && $("final").style.display !== "flex" && $("inicio").style.display === "none") {
+    e.preventDefault(); $("btn").click();
+  }
+});
+
+// ---------- confeti
+let confetiId = null;
+function lanzarConfeti() {
+  const cv = $("confeti"), cx = cv.getContext("2d");
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ["#feb400", "#ffffff", "#4f84a6", "#e74c3c", "#3f832f", "#8e44ad"];
+  const piezas = Array.from({ length: 180 }, () => ({
+    x: Math.random() * cv.width, y: -Math.random() * cv.height, w: 6 + Math.random() * 8, h: 8 + Math.random() * 10,
+    vy: 2 + Math.random() * 3.5, vx: -1.5 + Math.random() * 3, rot: Math.random() * 6, vr: -.15 + Math.random() * .3,
+    c: cols[Math.floor(Math.random() * cols.length)]
+  }));
+  const fin = performance.now() + 7000;
+  (function cuadro(t) {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    let vivas = 0;
+    piezas.forEach(p => {
+      p.y += p.vy; p.x += p.vx + Math.sin(p.y / 30); p.rot += p.vr;
+      if (p.y > cv.height + 20) { if (t < fin) { p.y = -20; p.x = Math.random() * cv.width; } else return; }
+      vivas++;
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot); cx.fillStyle = p.c; cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cx.restore();
+    });
+    confetiId = vivas ? requestAnimationFrame(cuadro) : null;
+  })(performance.now());
+}
+function pararConfeti() {
+  if (confetiId) cancelAnimationFrame(confetiId);
+  confetiId = null;
+  const cv = $("confeti"); cv.getContext("2d").clearRect(0, 0, cv.width, cv.height);
+}
+
+if (!P.length) { $("jugar").disabled = true; $("jugar").textContent = "No hay parques"; }
+</script>
+</body>
+</html>
