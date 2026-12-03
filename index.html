@@ -142,7 +142,7 @@
         <div class="opciones" id="opRondas"></div>
       </div>
       <button id="jugar">¡A jugar!</button>
-      <div class="reglas">Cada ronda vale hasta 100 puntos según qué tan cerca marques: a menos de 150 m ganas 100, a 1,5 km 65, a 4 km 35, y más allá de 12 km ya no suma.</div>
+      <div class="reglas">Cada ronda vale hasta 100 puntos según qué tan cerca marques: a menos de 150 m ganas 100, a 2 km 72, a 5 km 50, a 10 km 30 y a 20 km 10. Casi siempre sumas algo, así que se puede remontar.</div>
       <div class="credito">Fotos: IDRD – Datos Abiertos Bogotá</div>
     </div>
   </div>
@@ -191,14 +191,16 @@
 // Entre una fila y la siguiente los puntos bajan de a poco (no hay saltos). Cambia los números a tu gusto.
 const TABLA_PTS = [
   [150,   100, "¡En el punto!"],
-  [400,    90, "¡Muy cerca!"],
-  [800,    80, "¡Muy cerca!"],
-  [1500,   65, "Cerca"],
-  [2500,   50, "Cerca"],
-  [4000,   35, "Más o menos"],
-  [6000,   20, "Lejos"],
-  [9000,   10, "Lejos"],
-  [12000,   0, "Muy lejos"],
+  [500,    92, "¡Muy cerca!"],
+  [1000,   84, "¡Muy cerca!"],
+  [2000,   72, "Cerca"],
+  [3500,   60, "Cerca"],
+  [5000,   50, "Más o menos"],
+  [7500,   40, "Más o menos"],
+  [10000,  30, "Lejos"],
+  [14000,  20, "Lejos"],
+  [20000,  10, "Muy lejos"],
+  [35000,   0, "Muy lejos"],
 ];
 const MAX_PTS = TABLA_PTS[0][1];
 const COLORES = ["#feb400", "#e74c3c", "#8e44ad", "#16a085", "#e67e22", "#2980b9"];

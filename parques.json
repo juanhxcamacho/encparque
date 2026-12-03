@@ -167,7 +167,8 @@
   "tipo": "PARQUE ZONAL",
   "lat": 4.609429,
   "lon": -74.20423,
-  "foto": "fotos/07-273.jpg"
+  "foto": "fotos/07-273.jpg",
+  "excluido": "personas identificables"
  },
  {
   "objectid": 978,
@@ -187,7 +188,8 @@
   "tipo": "PARQUE ZONAL",
   "lat": 4.567608,
   "lon": -74.162492,
-  "foto": "fotos/19-188.jpg"
+  "foto": "fotos/19-188.jpg",
+  "excluido": "personas identificables"
  },
  {
   "objectid": 980,
@@ -917,7 +919,8 @@
   "tipo": "PARQUE ZONAL",
   "lat": 4.597565,
   "lon": -74.068318,
-  "foto": "fotos/17-008.jpg"
+  "foto": "fotos/17-008.jpg",
+  "excluido": "personas identificables"
  },
  {
   "objectid": 1057,
@@ -1137,7 +1140,8 @@
   "tipo": "PARQUE ZONAL",
   "lat": 4.689183,
   "lon": -74.145436,
-  "foto": "fotos/09-104.jpg"
+  "foto": "fotos/09-104.jpg",
+  "excluido": "personas identificables"
  },
  {
   "objectid": 1079,
@@ -1187,7 +1191,8 @@
   "tipo": "PARQUE ZONAL",
   "lat": 4.740332,
   "lon": -74.109396,
-  "foto": "fotos/11-205.jpg"
+  "foto": "fotos/11-205.jpg",
+  "excluido": "personas identificables"
  },
  {
   "objectid": 1084,
@@ -1277,7 +1282,8 @@
   "tipo": "PARQUE DE BOLSILLO",
   "lat": 4.732262,
   "lon": -74.088961,
-  "foto": "fotos/11-101.jpg"
+  "foto": "fotos/11-101.jpg",
+  "excluido": "personas identificables"
  },
  {
   "objectid": 8119,
@@ -1437,7 +1443,8 @@
   "tipo": "PARQUE DE BOLSILLO",
   "lat": 4.744676,
   "lon": -74.117135,
-  "foto": "fotos/11-666.jpg"
+  "foto": "fotos/11-666.jpg",
+  "excluido": "personas identificables"
  },
  {
   "objectid": 8150,
@@ -2087,7 +2094,8 @@
   "tipo": "PARQUE VECINAL",
   "lat": 4.74067,
   "lon": -74.103825,
-  "foto": "fotos/11-077.jpg"
+  "foto": "fotos/11-077.jpg",
+  "excluido": "personas identificables"
  },
  {
   "objectid": 8472,
@@ -2597,7 +2605,8 @@
   "tipo": "PARQUE VECINAL",
   "lat": 4.711054,
   "lon": -74.107811,
-  "foto": "fotos/10-170.jpg"
+  "foto": "fotos/10-170.jpg",
+  "excluido": "personas identificables"
  },
  {
   "objectid": 8558,
@@ -2757,7 +2766,8 @@
   "tipo": "PARQUE DE BOLSILLO",
   "lat": 4.726516,
   "lon": -74.112978,
-  "foto": "fotos/10-806.jpg"
+  "foto": "fotos/10-806.jpg",
+  "excluido": "personas identificables"
  },
  {
   "objectid": 8687,
@@ -2857,7 +2867,8 @@
   "tipo": "PARQUE VECINAL",
   "lat": 4.705334,
   "lon": -74.094757,
-  "foto": "fotos/10-151.jpg"
+  "foto": "fotos/10-151.jpg",
+  "excluido": "personas identificables"
  },
  {
   "objectid": 8713,
@@ -2987,7 +2998,8 @@
   "tipo": "PARQUE VECINAL",
   "lat": 4.718153,
   "lon": -74.106927,
-  "foto": "fotos/10-243.jpg"
+  "foto": "fotos/10-243.jpg",
+  "excluido": "personas identificables"
  },
  {
   "objectid": 8789,
