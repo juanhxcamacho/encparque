@@ -28,7 +28,8 @@
   #inicio .pin { position: absolute; font-size: 30px; opacity: .22; animation: flotar linear infinite; }
   @keyframes flotar { from { transform: translateY(110vh) rotate(0); } to { transform: translateY(-15vh) rotate(360deg); } }
   #inicio .caja { position: relative; width: min(560px, 100%); text-align: center; }
-  .logo { font-family: var(--divertida); font-size: clamp(54px, 12vw, 104px); line-height: 1; margin: 0 0 6px; letter-spacing: .02em; white-space: nowrap; }
+  .logo { font-family: var(--divertida); font-size: clamp(54px, 12vw, 104px); line-height: 1; margin: 0 0 6px; letter-spacing: .02em; white-space: nowrap;
+    display: flex; justify-content: center; }   /* centrado aunque sea mas ancho que la caja */
   .logo span { display: inline-block; color: var(--ambar); text-shadow: 0 5px 0 #b37e00, 0 10px 18px rgba(0,0,0,.45);
     animation: saltar 1.6s ease-in-out infinite, entrar .6s cubic-bezier(.34,1.56,.64,1) both; }
   .logo span:nth-child(even) { color: #fff; text-shadow: 0 5px 0 #4f84a6, 0 10px 18px rgba(0,0,0,.45); }
@@ -127,6 +128,12 @@
     .barra .msg:empty { display: none; }
     #btn { width: 100%; font-size: 26px; padding: 14px; }
     header { gap: 10px; } header h1 { font-size: 20px; }
+    /* con muchos jugadores el marcador va en una fila que se desliza, sin comerse la pantalla */
+    header { flex-wrap: wrap; row-gap: 6px; }
+    #marcador { flex: 1 1 100%; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; padding: 4px 2px; scrollbar-width: none; }
+    #marcador::-webkit-scrollbar { display: none; }
+    .chip { flex: none; padding: 3px 10px 3px 4px; gap: 6px; }
+    #marcador.muchos .chip:not(.turno) span { display: none; }
     #nombres { grid-template-columns: 1fr; }
   }
 </style>
@@ -215,7 +222,7 @@ const TABLA_PTS = [
   [35000,   0, "Muy lejos"],
 ];
 const MAX_PTS = TABLA_PTS[0][1];
-const COLORES = ["#feb400", "#e74c3c", "#8e44ad", "#16a085", "#e67e22", "#2980b9"];
+const COLORES = ["#feb400", "#e74c3c", "#8e44ad", "#16a085", "#e67e22", "#2980b9", "#e84393", "#6d4c41"];   // hasta 8 jugadores
 const MAX_JUG = COLORES.length;
 
 const P = window.PARQUES || [];
@@ -229,9 +236,10 @@ const $ = id => document.getElementById(id);
   s.style.animationDelay = (i * 0.09) + "s, " + (i * 0.05) + "s";
   $("logo").appendChild(s);
 });
-for (let i = 0; i < 16; i++) {
+const COSAS_PARQUE = ["🌳", "🌲", "⚽", "🏀", "🚲", "🌼", "🪁", "🦆", "🌷", "🍃", "🛴", "⛲", "🐿️", "🏃"];
+for (let i = 0; i < 18; i++) {
   const p = document.createElement("div");
-  p.className = "pin"; p.textContent = i % 3 ? "📍" : "🌳";
+  p.className = "pin"; p.textContent = COSAS_PARQUE[i % COSAS_PARQUE.length];
   p.style.left = (Math.random() * 100) + "%";
   p.style.animationDuration = (12 + Math.random() * 14) + "s";
   p.style.animationDelay = (-Math.random() * 20) + "s";
@@ -384,9 +392,11 @@ function empezarTurno() {
   mapa.fitBounds(inicio);
 }
 function pintarMarcador() {
+  $("marcador").classList.toggle("muchos", jugadores.length > 3);
   $("marcador").innerHTML = jugadores.map((j, i) =>
     `<div class="chip${!respondido && i === turno && jugadores.length > 1 ? " turno" : ""}"><i style="background:${j.color}">${esc(j.nombre[0].toUpperCase())}</i>` +
     `<span>${esc(j.nombre)}</span><b>${fmtNum(j.total)}</b></div>`).join("");
+  const t = $("marcador").querySelector(".turno"); if (t) t.scrollIntoView({ block: "nearest", inline: "center" });
 }
 mapa.on("click", e => {
   if (respondido || $("inicio").style.display !== "none") return;
